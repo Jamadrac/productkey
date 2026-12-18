@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                     Int       @id @default(autoincrement())
+  username               String    @unique
+  email                  String    @unique
+  password               String
+  phoneNumber            String?   @unique
+  role                   String    @default("STAFF") // STAFF, ADMIN, SUPERUSER, STUDENT, CUSTOMER
+  emailVerificationToken String?
+  isEmailVerified        Boolean   @default(false)
+  group                  Int?
+  bloodGroup             String?
+  address                String?
+  dateOfBirth            DateTime?
+  gender                 String?
+  emergencyContact       String?
+  lastName               String?
+  middleName             String?
+  firstName              String?
+  profilePicture         String?
+  bio                    String?
+  location               String?
+  token                  String? // For OTP
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+  sales                  Sale[]
+  keys                   Key[]
+  @@map("users")
+}
+
+model App {
+  id           Int     @id @default(autoincrement())
+  name         String
+  slug         String  @unique
+  price        Int // smallest unit (ngwee, cents)
+  currency     String  @default("ZMW")
+  durationDays Int     @default(365)
+  maxDevices   Int     @default(1)
+  active       Boolean @default(true)
+  keys         Key[]
+  sales        Sale[]
+}
+
+model Sale {
+  id        Int      @id @default(autoincrement())
+  reference String   @unique
+  userId    Int
+  appId     Int
+  keyId     Int? // set for renewals, filled after a new purchase
+  amount    Int
+  currency  String
+  status    String   @default("PENDING") // PENDING, PAID
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  app       App      @relation(fields: [appId], references: [id])
+  key       Key?     @relation(fields: [keyId], references: [id])
+}
+
+model Key {
+  id          Int          @id @default(autoincrement())
+  key         String       @unique
+  userId      Int
+  appId       Int
+  expiresAt   DateTime
+  revoked     Boolean      @default(false)
+  updatedAt   DateTime     @updatedAt
+  user        User         @relation(fields: [userId], references: [id])
+  app         App          @relation(fields: [appId], references: [id])
+  sales       Sale[]
+  activations Activation[]
+}
+
+model Activation {
+  id       Int    @id @default(autoincrement())
+  keyId    Int
+  deviceId String
+  key      Key    @relation(fields: [keyId], references: [id])
+  @@unique([keyId, deviceId])
+}
