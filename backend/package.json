@@ -4,8 +4,8 @@
   "description": "Backend API for the application",
   "main": "dist/index.js",
   "scripts": {
-  "start": "nodemon --exec ts-node ./index.ts",
-    "dev": "ts-node src/index.ts",
+    "start": "nodemon --exec ts-node ./index.ts",
+    "dev": "ts-node ./index.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio"
