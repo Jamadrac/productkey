@@ -1,7 +1,7 @@
 
 import { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
-import { hash, compare } from "bcrypt";
+import { hash, compare } from "bcryptjs";
 import { sendMail } from "../utils/mail";
 import { generateOTP } from "../utils/otp";
 import { VerifyEmailAndOTPRequest } from "../types/interface";
