@@ -1,0 +1,69 @@
+import { atom, DefaultValue } from 'recoil';
+
+// Persistence effect
+const localPersistEffect = ({ onSet, setSelf, node }) => {
+  const storedValue = localStorage.getItem(node.key);
+  if (storedValue != null) {
+    setSelf(JSON.parse(storedValue));
+  }
+
+  onSet((newValue) => {
+    if (newValue instanceof DefaultValue) {
+      localStorage.removeItem(node.key);
+    } else {
+      localStorage.setItem(node.key, JSON.stringify(newValue));
+    }
+  });
+};
+
+// Keeping exact same atom names and structure
+export const userStates = atom({
+  key: 'userState',
+  default: {
+    userId: null,
+    username: null,
+    lastName: null,
+    middleName: null,
+    email: null,
+    phoneNumber: null,
+    role: null,
+    group: null,
+    token: null,
+    isEmailVerified: null,
+    bloodGroup: null,
+    address: null,
+    dateOfBirth: null,
+    gender: null,
+    emergencyContact: null,
+    nrc_card_id: null,
+    // Store and warehouse assignments
+    storeIds: [],
+    storeNames: [],
+    warehouseIds: [],
+    warehouseNames: [],
+    // Primary store/warehouse for current context
+    currentStoreId: null,
+    currentStoreName: null,
+    currentWarehouseId: null,
+    currentWarehouseName: null,
+  },
+  effects: [localPersistEffect]
+});
+
+export const authState = atom({
+  key: 'authState',
+  default: false,
+  effects: [localPersistEffect]
+});
+
+export const companyNameState = atom({
+  key: 'companyNameState',
+  default: 'Inventory System',
+  effects: [localPersistEffect]
+});
+
+export const systemSettingsState = atom({
+  key: 'systemSettingsState',
+  default: null,
+  effects: [localPersistEffect]
+});
